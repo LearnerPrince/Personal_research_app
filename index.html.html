@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrecisionResearcher // Advanced Intelligence Briefing Engine</title>
+    <style>
+        :root {
+            --bg-deep: #06060c;
+            --bg-surface: #0f0f1a;
+            --bg-card: #151526;
+            --bg-input: #1b1b32;
+            --text-main: #f1f1f7;
+            --text-muted: #94a3b8;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --accent-gradient: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            --border-glow: rgba(168, 85, 247, 0.2);
+            --border-muted: rgba(255, 255, 255, 0.06);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Layout Architecture */
+        .app-container {
+            max-width: 1300px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            flex: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Header Layout */
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-muted);
+            padding-bottom: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.03em;
+        }
+
+        .brand p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Cards Design */
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-muted);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            height: fit-content;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Control Form Elements */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-muted);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 12px var(--border-glow);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Buttons and Interactive Elements */
+        .btn {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.85rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.25);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-input);
+            border: 1px solid var(--border-muted);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: none;
+            border-color: var(--text-muted);
+        }
+
+        /* Workspace Output Panes */
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .workspace-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .result-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-top: 4px solid var(--accent-purple);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-card.insights {
+            border-top-color: #3b82f6;
+        }
+
+        .result-card.opportunities {
+            border-top-color: var(--success);
+        }
+
+        .result-card.risks {
+            border-top-color: var(--warning);
+        }
+
+        .result-card.recommendations {
+            border-top-color: var(--accent-pink);
+        }
+
+        .result-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .result-list li {
+            position: relative;
+            padding-left: 1.25rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+        }
+
+        .result-list li::before {
+            content: "▪";
+            position: absolute;
+            left: 0;
+            color: var(--accent-purple);
+        }
+
+        /* Briefing Summary Block */
+        .summary-card {
+            background: linear-gradient(rgba(21, 21, 38, 0.9), rgba(21, 21, 38, 0.9)), padding-box;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 1.5rem;
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        @media (max-width: 640px) {
+            .summary-card {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .summary-text h4 {
+            font-size: 1.1rem;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-text p {
+            color: var(--text-muted);
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .confidence-gauge {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-muted);
+            min-width: 140px;
+        }
+
+        .confidence-val {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--success);
+        }
+
+        .confidence-lbl {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* Loading Infrastructure */
+        .loader-container {
+            display: none;
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--bg-surface);
+            border-radius: 16px;
+            border: 1px solid var(--border-muted);
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(168, 85, 247, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--accent-pink);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem auto;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* History Library Manager */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .history-item {
+            background: var(--bg-input);
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.2s;
+        }
+
+        .history-item:hover {
+            border-color: var(--accent-purple);
+            background: rgba(168, 85, 247, 0.05);
+        }
+
+        /* Notification Toast overlay */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border-left: 4px solid var(--accent-purple);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+
+        .toast.err {
+            border-left-color: var(--error);
+        }
+
+        .toast.warn {
+            border-left-color: var(--warning);
+        }
+
+        .welcome-pane {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 6rem 2rem;
+            border: 1px dashed var(--border-muted);
+            border-radius: 16px;
+            color: var(--text-muted);
+        }
+
+        /* Clarification Layout Overlay */
+        .clarification-box {
+            background: rgba(245, 158, 11, 0.06);
+            border: 1px solid var(--warning);
+            border-radius: 12px;
+            padding: 1.5rem;
+            grid-column: 1 / -1;
+            margin-bottom: 0.5rem;
+            display: none;
+        }
+
+        .clarification-box h4 {
+            color: var(--warning);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Utilities for printing/PDF synthesis wrapper */
+        @media print {
+            body {
+                background: #fff;
+                color: #000;
+            }
+
+            .card,
+            header,
+            .action-bar {
+                display: none !important;
+            }
+
+            .workspace {
+                display: block;
+            }
+
+            .result-card {
+                page-break-inside: avoid;
+                border: 1px solid #ccc;
+                margin-bottom: 1rem;
+                color: #000;
+                background: #fff;
+            }
+
+            .result-list li {
+                color: #000;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <header>
+            <div class="brand">
+                <h1>Precision Researcher App</h1>
+                <p>Structured Synthesis Framework *//* Gemini Infrastructure</p>
+            </div>
+        </header>
+
+        <div class="card">
+            <div class="section-title">Execution Parameters</div>
+
+            <div class="form-group">
+                <label for="apiKey">Gemini API Key</label>
+                <input type="password" id="apiKey" placeholder="AIzaSy..." autocomplete="off">
+                <span style="font-size:0.7rem; color:var(--text-muted);">Stored strictly in local memory storage
+                    session.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="researchTopic">Research Target Vector</label>
+                <input type="text" id="researchTopic"
+                    placeholder="e.g., Solid-State Battery Solid Electrolyte Interphase">
+            </div>
+
+            <div class="form-group">
+                <label for="sourceContent">Contextual Source Material (Optional)</label>
+                <textarea id="sourceContent"
+                    placeholder="Paste unstructured data strings, academic abstracts, or direct document telemetry transcriptions here..."></textarea>
+            </div>
+
+            <button class="btn" id="generateBtn">
+                <span>Execute Synthesis Pipeline</span>
+            </button>
+
+            <div style="border-top: 1px solid var(--border-muted); padding-top: 1rem; margin-top: 0.5rem;">
+                <div class="section-title" style="margin-bottom:0.75rem;">Archived Analysis Indices</div>
+                <div class="history-list" id="historyContainer">
+                    <div style="font-size:0.8rem; color:var(--text-muted); font-style:italic;">No historical indexing
+                        run verified.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="workspace">
+            <div class="workspace-header">
+                <div class="section-title">System Analysis Monitor</div>
+                <div class="action-bar" id="actionFramework" style="display: none;">
+                    <button class="btn btn-secondary" id="exportMdBtn">Export Markdown</button>
+                    <button class="btn btn-secondary" id="exportPdfBtn">Print Analysis (PDF)</button>
+                </div>
+            </div>
+
+            <div class="clarification-box" id="clarificationWrapper">
+                <h4>System Notice: Ambiguous Context Bounds Detected</h4>
+                <p id="clarificationContent"></p>
+            </div>
+
+            <div class="loader-container" id="systemLoader">
+                <div class="spinner"></div>
+                <h3 style="color:#fff; font-weight:600; margin-bottom:0.5rem;">Executing High-Fidelity Synthesis
+                    Pipeline</h3>
+                <p style="color:var(--text-muted); font-size:0.9rem; max-width:400px; margin:0 auto;">Mapping target
+                    matrices, processing context embeddings, and verifying schema structures against structural
+                    constraints...</p>
+            </div>
+
+            <div class="welcome-pane" id="emptyWorkspace">
+                <h3>System Standby</h3>
+                <p style="font-size:0.9rem; max-width:450px; margin:0.5rem auto 0 auto;">Input a functional research
+                    target parameter configuration string to initiate neural analysis mapping across constraints.</p>
+            </div>
+
+            <div class="results-grid" id="outputGrid" style="display: none;">
+
+                <div class="summary-card">
+                    <div class="summary-text">
+                        <h4>Executive Intelligence Abstract</h4>
+                        <p id="summaryDisplay"></p>
+                    </div>
+                    <div class="confidence-gauge">
+                        <div class="confidence-val" id="confidenceDisplay">--%</div>
+                        <div class="confidence-lbl">Reliability Metric</div>
+                    </div>
+                </div>
+
+                <div class="result-card insights">
+                    <h3>Key Analytical Insights</h3>
+                    <ul class="result-list" id="insightsList"></ul>
+                </div>
+
+                <div class="result-card opportunities">
+                    <h3>Exploration Opportunities</h3>
+                    <ul class="result-list" id="opportunitiesList"></ul>
+                </div>
+
+                <div class="result-card risks">
+                    <h3>Mitigation Risks &amp; Vulnerabilities</h3>
+                    <ul class="result-list" id="risksList"></ul>
+                </div>
+
+                <div class="result-card recommendations">
+                    <h3>Definitive Recommendations</h3>
+                    <ul class="result-list" id="recommendationsList"></ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toastSystem">Notification Message Data</div>
+
+    <script>
+        // Configuration & State Elements Matrix
+        const generateBtn = document.getElementById('generateBtn');
+        const apiKeyInput = document.getElementById('apiKey');
+        const topicInput = document.getElementById('researchTopic');
+        const sourceContentInput = document.getElementById('sourceContent');
+        const systemLoader = document.getElementById('systemLoader');
+        const emptyWorkspace = document.getElementById('emptyWorkspace');
+        const outputGrid = document.getElementById('outputGrid');
+        const actionFramework = document.getElementById('actionFramework');
+        const clarificationWrapper = document.getElementById('clarificationWrapper');
+        const clarificationContent = document.getElementById('clarificationContent');
+
+        // Output target allocations
+        const summaryDisplay = document.getElementById('summaryDisplay');
+        const confidenceDisplay = document.getElementById('confidenceDisplay');
+        const insightsList = document.getElementById('insightsList');
+        const opportunitiesList = document.getElementById('opportunitiesList');
+        const risksList = document.getElementById('risksList');
+        const recommendationsList = document.getElementById('recommendationsList');
+
+        // History, Download Actions components
+        const historyContainer = document.getElementById('historyContainer');
+        const exportMdBtn = document.getElementById('exportMdBtn');
+        const exportPdfBtn = document.getElementById('exportPdfBtn');
+        const toastSystem = document.getElementById('toastSystem');
+
+        let processingActive = false;
+        let activePayloadCache = null;
+
+        // Local Verification Memory Recovery
+        window.addEventListener('DOMContentLoaded', () => {
+            const cachedKey = localStorage.getItem('__pr_gemini_key');
+            if (cachedKey) apiKeyInput.value = cachedKey;
+            renderHistoryList();
+        });
+
+        apiKeyInput.addEventListener('input', () => {
+            localStorage.setItem('__pr_gemini_key', apiKeyInput.value.trim());
+        });
+
+        // Main Engine Triggers
+        generateBtn.addEventListener('click', async () => {
+            if (processingActive) return;
+
+            const apiKey = apiKeyInput.value.trim();
+            const topic = topicInput.value.trim();
+            const contextData = sourceContentInput.value.trim();
+
+            if (!apiKey) {
+                triggerToast('Missing authentication credentials. Please provide your Gemini API key.', 'err');
+                return;
+            }
+            if (!topic) {
+                triggerToast('Research target vector input parameter is required.', 'err');
+                return;
+            }
+
+            setPipelineProcessingState(true);
+            clarificationWrapper.style.display = 'none';
+
+            try {
+                const analyticalResult = await pipelineExecuteGemini(apiKey, topic, contextData);
+
+                // Check if model rejected topic structure bounds due to excessive ambiguity
+                if (analyticalResult.vague_or_ambiguous_bounds === true || analyticalResult.confidence_score === 0) {
+                    clarificationContent.innerHTML = `<strong>Feedback Prompt:</strong> ${escapeHtml(analyticalResult.summary)}`;
+                    clarificationWrapper.style.display = 'block';
+                    setPipelineProcessingState(false);
+                    triggerToast('Ambiguity bounds flagged by engine logic.', 'warn');
+                    return;
+                }
+
+                activePayloadCache = {
+                    topic: topic,
+                    timestamp: new Date().toISOString(),
+                    data: analyticalResult
+                };
+
+                saveBriefingToArchive(activePayloadCache);
+                populateInterfaceWorkspace(analyticalResult);
+                triggerToast('Structured synthesis optimization complete.', 'success');
+
+            } catch (pipelineErr) {
+                console.error('System Pipeline Failure Exception:', pipelineErr);
+                triggerToast(pipelineErr.message || 'System fault occurred during endpoint query pipeline processing.', 'err');
+                emptyWorkspace.style.display = 'block';
+                outputGrid.style.display = 'none';
+                actionFramework.style.display = 'none';
+            } finally {
+                setPipelineProcessingState(false);
+            }
+        });
+
+        // Gemini API Request Infrastructure Call
+        async function pipelineExecuteGemini(key, targetTopic, referenceContext) {
+            // Utilizing direct structured json constraint parsing models natively supported by standard 2026 pipelines
+            const endpointUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`;
+
+            const logicBlueprintPrompt = `
+You are operating as a highly advanced domain-expert intelligence framework specializing in operational metrics processing. 
+Analyze the requested research target topic vector: "${targetTopic}".
+${referenceContext ? `Integrate and parse the following supplementary context blocks carefully:\n=== CONTEXT BLOCK ===\n${referenceContext}\n=====================\n` : ''}
+
+CRITICAL ARCHITECTURE RULES:
+1. Conduct deep analysis and structure your assessment into exactly four functional categories: Key Insights, Exploration Opportunities, Mitigation Risks, and Definitive Recommendations.
+2. Provide a cohesive metadata high-level analytical summary and calculate an estimated reliability metric confidence value scale integer from 0 to 100 based on data saturation density.
+3. Keep assertions scannable, factual, short, highly data-driven, and completely clear of ambiguous general statements. Each array must contain exactly 3 to 5 precise items.
+4. AMBIGUITY SAFEGUARD: If the specified target topic vector is completely incomprehensible, nonsensical, or lacks sufficient background bounds to isolate meaningful factual metrics (e.g. "everything", "ai", "something"), you must set the "vague_or_ambiguous_bounds" property true, declare specific clarifying guiding questions directly inside the "summary" string value, set "confidence_score" to 0, and clear out all the list arrays to empty matrices.
+
+You MUST strict-enforce formatting matching this identical structural JSON schema archetype:
+{
+  "vague_or_ambiguous_bounds": false,
+  "summary": "High-fidelity strategic overview macro trajectory overview context statement string.",
+  "confidence_score": 85,
+  "key_insights": [
+    "Factual analytic structural data statement point 1 with accurate operational metrics.",
+    "Factual analytic structural data statement point 2 with accurate operational metrics.",
+    "Factual analytic structural data statement point 3 with accurate operational metrics."
+  ],
+  "opportunities": [
+    "High-value vector trajectory entry path point 1.",
+    "High-value vector trajectory entry path point 2.",
+    "High-value vector trajectory entry path point 3."
+  ],
+  "risks": [
+    "Identified performance vulnerability metric breakdown point 1.",
+    "Identified performance vulnerability metric breakdown point 2.",
+    "Identified performance vulnerability metric breakdown point 3."
+  ],
+  "recommendations": [
+    "Immediate action step implementation protocol point 1.",
+    "Immediate action step implementation protocol point 2.",
+    "Immediate action step implementation protocol point 3."
+  ]
+}
+`;
+
+            const requestBlueprintPayload = {
+                contents: [{ parts: [{ text: logicBlueprintPrompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            vague_or_ambiguous_bounds: { type: "BOOLEAN" },
+                            summary: { type: "STRING" },
+                            confidence_score: { type: "INTEGER" },
+                            key_insights: { type: "ARRAY", items: { type: "STRING" } },
+                            opportunities: { type: "ARRAY", items: { type: "STRING" } },
+                            risks: { type: "ARRAY", items: { type: "STRING" } },
+                            recommendations: { type: "ARRAY", items: { type: "STRING" } }
+                        },
+                        required: [
+                            "vague_or_ambiguous_bounds",
+                            "summary",
+                            "confidence_score",
+                            "key_insights",
+                            "opportunities",
+                            "risks",
+                            "recommendations"
+                        ]
+                    },
+                    maxOutputTokens: 1000}
+            };
+
+            const communicationPipeResponse = await fetch(endpointUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBlueprintPayload)
+            });
+
+            if (!communicationPipeResponse.ok) {
+                const validationFaultBlock = await communicationPipeResponse.json().catch(() => ({}));
+                const diagnosticMessage = validationFaultBlock.error?.message || `HTTP infrastructure reject: code status ${communicationPipeResponse.status}`;
+                throw new Error(diagnosticMessage);
+            }
+
+            const dataBufferStream = await communicationPipeResponse.json();
+
+            try {
+                const clearTextBuffer =
+                    dataBufferStream?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!clearTextBuffer) {
+                    console.error("Unexpected Gemini Response:", dataBufferStream);
+                    throw new Error("Gemini returned an unexpected response format.");
+                }
+
+                const cleanedJson = clearTextBuffer
+                    .replace(/```json/g, "")
+                    .replace(/```/g, "")
+                    .trim();
+
+                return JSON.parse(cleanedJson);
+            }
+            catch (structuralProcessingFault) {
+                console.error(
+                    "JSON Parse Error:",
+                    structuralProcessingFault,
+                    dataBufferStream
+                );
+
+                throw new Error(
+                    "Gemini returned data that could not be parsed as JSON."
+                );
+            }
+        }
+
+        // UI State Modulation Control Functions
+        function setPipelineProcessingState(isActive) {
+            processingActive = isActive;
+            if (isActive) {
+                systemLoader.style.display = 'block';
+                emptyWorkspace.style.display = 'none';
+                outputGrid.style.display = 'none';
+                actionFramework.style.display = 'none';
+                generateBtn.disabled = true;
+                generateBtn.innerText = "Processing Telemetry Matrix...";
+            } else {
+                systemLoader.style.display = 'none';
+                generateBtn.disabled = false;
+                generateBtn.innerText = "Execute Synthesis Pipeline";
+            }
+        }
+
+        function populateInterfaceWorkspace(payload) {
+            // Clear past structures down
+            insightsList.innerHTML = '';
+            opportunitiesList.innerHTML = '';
+            risksList.innerHTML = '';
+            recommendationsList.innerHTML = '';
+
+            summaryDisplay.textContent = payload.summary;
+            confidenceDisplay.textContent = `${payload.confidence_score}%`;
+
+            // Dynamically scale coloring on visual confidence indicator engine values
+            if (payload.confidence_score >= 75) confidenceDisplay.style.color = "var(--success)";
+            else if (payload.confidence_score >= 45) confidenceDisplay.style.color = "var(--warning)";
+            else confidenceDisplay.style.color = "var(--error)";
+
+            payload.key_insights.forEach(item => appendBulletListItem(insightsList, item));
+            payload.opportunities.forEach(item => appendBulletListItem(opportunitiesList, item));
+            payload.risks.forEach(item => appendBulletListItem(risksList, item));
+            payload.recommendations.forEach(item => appendBulletListItem(recommendationsList, item));
+
+            emptyWorkspace.style.display = 'none';
+            outputGrid.style.display = 'grid';
+            actionFramework.style.display = 'flex';
+        }
+
+        function appendBulletListItem(parentContainer, cleanText) {
+            const itemElement = document.createElement('li');
+            itemElement.textContent = cleanText;
+            parentContainer.appendChild(itemElement);
+        }
+
+        // Storage Management Infrastructure Layers
+        function saveBriefingToArchive(payloadPack) {
+            try {
+                let recordArchive = JSON.parse(localStorage.getItem('__pr_briefing_archive')) || [];
+                // De-duplicate matching historical title tags to maximize capacity
+                recordArchive = recordArchive.filter(entry => entry.topic.toLowerCase() !== payloadPack.topic.toLowerCase());
+                recordArchive.unshift(payloadPack);
+
+                // Slice local array stack to prevent buffer saturation issues
+                if (recordArchive.length > 8) recordArchive.pop();
+
+                localStorage.setItem('__pr_briefing_archive', JSON.stringify(recordArchive));
+                renderHistoryList();
+            } catch (storageExceptionErr) {
+                console.error("Local operational history write error constraint exception:", storageExceptionErr);
+            }
+        }
+
+        function renderHistoryList() {
+            const structuralHistoryItems = JSON.parse(localStorage.getItem('__pr_briefing_archive')) || [];
+            if (structuralHistoryItems.length === 0) return;
+
+            historyContainer.innerHTML = '';
+            structuralHistoryItems.forEach(item => {
+                const historicalRowItem = document.createElement('div');
+                historicalRowItem.className = 'history-item';
+                historicalRowItem.textContent = item.topic;
+                historicalRowItem.title = `Generated: ${new Date(item.timestamp).toLocaleString()}`;
+                historicalRowItem.addEventListener('click', () => {
+                    topicInput.value = item.topic;
+                    activePayloadCache = item;
+                    clarificationWrapper.style.display = 'none';
+                    populateInterfaceWorkspace(item.data);
+                    triggerToast('Loaded archived intelligence profile from memory storage layers.', 'success');
+                });
+                historyContainer.appendChild(historicalRowItem);
+            });
+        }
+
+        // Export Processing Matrix Modules
+        exportMdBtn.addEventListener('click', () => {
+            if (!activePayloadCache) return;
+
+            const payloadDataBlock = activePayloadCache.data;
+            const compiledMarkdownString = `# Research Briefing Assessment: ${activePayloadCache.topic}
+Generated: ${new Date(activePayloadCache.timestamp).toLocaleString()}
+Reliability Engine Metric Vector Score: ${payloadDataBlock.confidence_score}%
+
+## Executive Summary Abstract
+${payloadDataBlock.summary}
+
+## 1. Key Operational Analytical Insights
+${payloadDataBlock.key_insights.map(point => `* ${point}`).join('\n')}
+
+## 2. Strategic Exploration Opportunities
+${payloadDataBlock.opportunities.map(point => `* ${point}`).join('\n')}
+
+## 3. Structural Mitigation Risks & Vulnerabilities
+${payloadDataBlock.risks.map(point => `* ${point}`).join('\n')}
+
+## 4. Definitive Action Recommendations
+${payloadDataBlock.recommendations.map(point => `* ${point}`).join('\n')}
+
+---
+Processed autonomously via PrecisionResearcher Framework.
+`;
+
+            const documentBlobDataElement = new Blob([compiledMarkdownString], { type: 'text/markdown;charset=utf-8;' });
+            const temporaryLinkPointer = document.createElement('a');
+            temporaryLinkPointer.href = URL.createObjectURL(documentBlobDataElement);
+            temporaryLinkPointer.download = `PrecisionBriefing_${activePayloadCache.topic.replace(/[^a-z0-9]/gi, '_')}.md`;
+            document.body.appendChild(temporaryLinkPointer);
+            temporaryLinkPointer.click();
+            document.body.removeChild(temporaryLinkPointer);
+            triggerToast('Markdown document build stream successfully dispatched.', 'success');
+        });
+
+        exportPdfBtn.addEventListener('click', () => {
+            window.print();
+        });
+
+        // Auxiliary Toast Notification Framework
+        function triggerToast(textString, typeStyle = 'info') {
+            toastSystem.textContent = textString;
+            toastSystem.className = 'toast';
+            if (typeStyle === 'err') toastSystem.classList.add('err');
+            if (typeStyle === 'warn') toastSystem.classList.add('warn');
+            if (typeStyle === 'success') toastSystem.classList.add('show');
+            else toastSystem.classList.add('show');
+
+            clearTimeout(window.toastExclusionTimerPointer);
+            window.toastExclusionTimerPointer = setTimeout(() => {
+                toastSystem.classList.remove('show');
+            }, 4000);
+        }
+
+        function escapeHtml(htmlString) {
+            return String(htmlString).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+    </script>
+
+</body>
+
+</html>
